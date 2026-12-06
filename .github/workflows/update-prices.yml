@@ -1,0 +1,29 @@
+name: update-prices
+on:
+  schedule:
+    - cron: "*/10 0-6 * * 1-5"
+    - cron: "5 7 * * 1-5"
+  workflow_dispatch: {}
+concurrency: update-prices
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .kis_token.json
+          key: kis-token-${{ github.run_id }}
+          restore-keys: kis-token-
+      - run: python3 scripts/update_prices.py
+        env:
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
+      - name: Commit prices
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          git add docs/prices.json
+          git diff --cached --quiet || (git commit -m "update prices [skip ci]" && git push)
