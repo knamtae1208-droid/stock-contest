@@ -1,7 +1,7 @@
 name: update-prices
 on:
   schedule:
-    - cron: "*/10 0-6 * * 1-5"
+        - cron: "3,13,23,33,43,53 0-6 * * 1-5"
     - cron: "5 7 * * 1-5"
   workflow_dispatch: {}
 concurrency: update-prices
